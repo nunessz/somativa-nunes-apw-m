@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError
 from django.db.models import Q
 from rest_framework import serializers
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .models import Favorito, Filme
 
@@ -19,10 +20,19 @@ class UsuarioSerializer(serializers.ModelSerializer):
 
 
 class CadastroSerializer(serializers.Serializer):
+    # Opcional: o app mobile envia um nome de usuário; na web o login é pelo e-mail.
+    usuario = serializers.CharField(
+        max_length=150, required=False, validators=[User.username_validator]
+    )
     nome = serializers.CharField(max_length=150)
     email = serializers.EmailField(max_length=150)
     senha = serializers.CharField(write_only=True, trim_whitespace=False)
     confirmar_senha = serializers.CharField(write_only=True, trim_whitespace=False)
+
+    def validate_usuario(self, usuario):
+        if User.objects.filter(Q(email__iexact=usuario) | Q(username__iexact=usuario)).exists():
+            raise serializers.ValidationError("Este nome de usuário já está em uso.")
+        return usuario
 
     def validate_email(self, email):
         email = email.strip().lower()
@@ -34,7 +44,7 @@ class CadastroSerializer(serializers.Serializer):
         if attrs["senha"] != attrs["confirmar_senha"]:
             raise serializers.ValidationError({"confirmar_senha": "As senhas não conferem."})
 
-        usuario_temporario = User(username=attrs["email"], email=attrs["email"], first_name=attrs["nome"])
+        usuario_temporario = User(username=attrs.get("usuario", attrs["email"]), email=attrs["email"], first_name=attrs["nome"])
         try:
             validate_password(attrs["senha"], user=usuario_temporario)
         except DjangoValidationError as erro:
@@ -43,11 +53,24 @@ class CadastroSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         return User.objects.create_user(
-            username=validated_data["email"],
+            username=validated_data.get("usuario", validated_data["email"]),
             email=validated_data["email"],
             password=validated_data["senha"],
             first_name=validated_data["nome"].strip(),
         )
+
+
+class TokenSerializer(TokenObtainPairSerializer):
+    """Token JWT padrão do Simple JWT, aceitando também o e-mail no campo username."""
+
+    def validate(self, attrs):
+        identificador = attrs[self.username_field].strip()
+        usuario = User.objects.filter(
+            Q(email__iexact=identificador) | Q(username__iexact=identificador)
+        ).first()
+        if usuario is not None:
+            attrs[self.username_field] = usuario.get_username()
+        return super().validate(attrs)
 
 
 class LoginSerializer(serializers.Serializer):
@@ -70,13 +93,20 @@ class LoginSerializer(serializers.Serializer):
 class FilmeSerializer(serializers.ModelSerializer):
     # id do favorito do usuário logado para este filme (ou null).
     favorito_id = serializers.SerializerMethodField()
+    imagem = serializers.SerializerMethodField()
 
     class Meta:
         model = Filme
-        fields = ("id", "titulo", "sinopse", "genero", "ano_lancamento", "imagem", "favorito_id")
+        fields = ("id", "titulo", "sinopse", "genero", "ano_lancamento", "duracao", "nota", "imagem", "favorito_id")
 
     def get_favorito_id(self, filme):
         return self.context.get("favoritos_por_filme", {}).get(filme.id)
+
+    def get_imagem(self, filme):
+        if not filme.imagem:
+            return filme.imagem_url or None
+        request = self.context.get("request")
+        return request.build_absolute_uri(filme.imagem.url) if request else filme.imagem.url
 
 
 class FavoritoSerializer(serializers.ModelSerializer):

@@ -7,7 +7,11 @@ class Filme(models.Model):
     sinopse = models.TextField()
     genero = models.CharField(max_length=60)
     ano_lancamento = models.PositiveSmallIntegerField()
+    duracao = models.CharField(max_length=30, blank=True)
+    nota = models.DecimalField(max_digits=3, decimal_places=1, null=True, blank=True)
     imagem = models.ImageField(upload_to="posters/", blank=True)
+    # Pôster externo, usado quando não há arquivo em "imagem".
+    imagem_url = models.URLField(max_length=500, blank=True)
 
     class Meta:
         ordering = ["titulo"]

@@ -26,6 +26,7 @@ pip install -r requirements.txt
 copy .env.example .env
 python manage.py migrate
 python manage.py seed_filmes
+python manage.py importar_filmes
 python manage.py createsuperuser
 python manage.py runserver
 ```
@@ -40,6 +41,7 @@ API em `http://127.0.0.1:8000/api/` · Admin em `http://127.0.0.1:8000/admin/`.
 |---|---|
 | `DJANGO_SECRET_KEY` | chave secreta (obrigatória, nunca vai para o GitHub) |
 | `DJANGO_DEBUG` | `True` só em desenvolvimento |
+| `DATABASE_URL` | PostgreSQL (Neon); sem ela usa SQLite |
 | `DJANGO_ALLOWED_HOSTS` | hosts permitidos, separados por vírgula |
 | `CORS_ALLOWED_ORIGINS` | endereços do frontend autorizados |
 | `JWT_ACCESS_MINUTES` / `JWT_REFRESH_DAYS` | validade dos tokens |
@@ -49,6 +51,8 @@ API em `http://127.0.0.1:8000/api/` · Admin em `http://127.0.0.1:8000/admin/`.
 | Método | Rota | Autenticação | O que faz |
 |---|---|---|---|
 | POST | `/api/cadastro/` | não | cria usuário (`nome`, `email`, `senha`, `confirmar_senha`) |
+| POST | `/api/usuarios/cadastro/` | não | igual, aceitando também `usuario` (app mobile) |
+| POST | `/api/token/` | não | `username` + `password` → token JWT (app mobile) |
 | POST | `/api/login/` | não | `identificador` (e-mail ou usuário) + `senha` → token JWT |
 | GET | `/api/filmes/` | sim | lista os filmes (com `favorito_id` do usuário logado) |
 | GET | `/api/filmes/{id}/` | sim | detalhes de um filme |

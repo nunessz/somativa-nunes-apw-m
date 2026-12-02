@@ -2,6 +2,7 @@ import os
 from datetime import timedelta
 from pathlib import Path
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -22,7 +23,11 @@ if not SECRET_KEY:
     )
 
 DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() == "true"
-ALLOWED_HOSTS = lista_do_env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1")
+# 10.0.2.2 é como o emulador Android enxerga o computador; .up.railway.app é o domínio do deploy.
+ALLOWED_HOSTS = lista_do_env("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1") + ["10.0.2.2", ".up.railway.app"]
+CSRF_TRUSTED_ORIGINS = ["https://*.up.railway.app"]
+# A Railway termina o HTTPS no proxy; sem isto as URLs das imagens sairiam como http://.
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CORS_ALLOWED_ORIGINS = lista_do_env("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
 
 INSTALLED_APPS = [
@@ -39,6 +44,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -68,10 +74,12 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / os.environ.get("DATABASE_NAME", "db.sqlite3"),
-    }
+    # Com DATABASE_URL (Neon) usa PostgreSQL; sem ela, SQLite.
+    "default": dj_database_url.config(
+        default=f"sqlite:///{(BASE_DIR / os.environ.get('DATABASE_NAME', 'db.sqlite3')).as_posix()}",
+        conn_max_age=600,
+        conn_health_checks=True,
+    )
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -88,6 +96,10 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+}
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 

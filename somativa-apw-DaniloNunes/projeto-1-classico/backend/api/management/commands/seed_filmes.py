@@ -10,6 +10,8 @@ FILMES = [
         "titulo": "O Poderoso Chefão",
         "genero": "Crime",
         "ano_lancamento": 1972,
+        "duracao": "2h 55min",
+        "nota": "5.0",
         "sinopse": "A saga de uma família de imigrantes italianos que comanda o crime organizado em Nova York "
         "e precisa decidir quem herdará o poder quando o patriarca é atacado.",
     },
@@ -17,6 +19,8 @@ FILMES = [
         "titulo": "Cidade de Deus",
         "genero": "Crime",
         "ano_lancamento": 2002,
+        "duracao": "2h 10min",
+        "nota": "4.8",
         "sinopse": "Nas favelas do Rio de Janeiro, um jovem fotógrafo em formação acompanha como a violência "
         "e o tráfico moldam o destino de toda uma geração de amigos de infância.",
     },
@@ -24,6 +28,8 @@ FILMES = [
         "titulo": "Interestelar",
         "genero": "Ficção Científica",
         "ano_lancamento": 2014,
+        "duracao": "2h 49min",
+        "nota": "4.7",
         "sinopse": "Com a Terra à beira do colapso, um ex-piloto lidera uma missão espacial em busca de um novo "
         "lar para a humanidade, enfrentando o tempo e a distância da própria família.",
     },
@@ -31,6 +37,8 @@ FILMES = [
         "titulo": "A Origem",
         "genero": "Ficção Científica",
         "ano_lancamento": 2010,
+        "duracao": "2h 28min",
+        "nota": "4.6",
         "sinopse": "Um ladrão especializado em invadir sonhos recebe a missão inversa: implantar uma ideia na "
         "mente de um herdeiro. Mas os sonhos têm camadas, e cada uma tem seus perigos.",
     },
@@ -38,6 +46,8 @@ FILMES = [
         "titulo": "Parasita",
         "genero": "Suspense",
         "ano_lancamento": 2019,
+        "duracao": "2h 12min",
+        "nota": "4.6",
         "sinopse": "Uma família sem renda fixa se infiltra, um a um, na vida de uma família rica. A convivência "
         "improvável revela tensões de classe e segredos escondidos na casa.",
     },
@@ -45,6 +55,8 @@ FILMES = [
         "titulo": "Matrix",
         "genero": "Ficção Científica",
         "ano_lancamento": 1999,
+        "duracao": "2h 16min",
+        "nota": "4.7",
         "sinopse": "Um programador descobre que a realidade que conhece é uma simulação e se une a um grupo de "
         "rebeldes para libertar a humanidade das máquinas.",
     },
@@ -52,6 +64,8 @@ FILMES = [
         "titulo": "O Senhor dos Anéis: A Sociedade do Anel",
         "genero": "Fantasia",
         "ano_lancamento": 2001,
+        "duracao": "2h 58min",
+        "nota": "4.8",
         "sinopse": "Um jovem hobbit herda um anel capaz de destruir o mundo e parte em uma jornada perigosa, "
         "ao lado de um grupo improvável de aliados, para tentar eliminá-lo.",
     },
@@ -59,6 +73,8 @@ FILMES = [
         "titulo": "Central do Brasil",
         "genero": "Drama",
         "ano_lancamento": 1998,
+        "duracao": "1h 53min",
+        "nota": "4.5",
         "sinopse": "Uma ex-professora que escreve cartas para analfabetos numa estação do Rio acaba levando um "
         "menino órfão em uma viagem pelo sertão em busca do pai dele.",
     },
@@ -66,6 +82,8 @@ FILMES = [
         "titulo": "Toy Story",
         "genero": "Animação",
         "ano_lancamento": 1995,
+        "duracao": "1h 21min",
+        "nota": "4.5",
         "sinopse": "Quando um novo brinquedo chega ao quarto de Andy, o caubói Woody vê seu posto de favorito "
         "ameaçado. Os dois precisam se unir para voltar para casa.",
     },
@@ -73,6 +91,8 @@ FILMES = [
         "titulo": "Meu Amigo Totoro",
         "genero": "Animação",
         "ano_lancamento": 1988,
+        "duracao": "1h 26min",
+        "nota": "4.6",
         "sinopse": "Duas irmãs se mudam para o campo para ficar perto da mãe doente e descobrem criaturas "
         "mágicas da floresta, entre elas o gentil e enorme Totoro.",
     },
@@ -80,6 +100,8 @@ FILMES = [
         "titulo": "Mad Max: Estrada da Fúria",
         "genero": "Ação",
         "ano_lancamento": 2015,
+        "duracao": "2h 00min",
+        "nota": "4.4",
         "sinopse": "Num deserto pós-apocalíptico, uma guerreira foge de um tirano com um grupo de mulheres "
         "cativas e conta com a ajuda relutante de um andarilho solitário.",
     },
@@ -87,6 +109,8 @@ FILMES = [
         "titulo": "O Auto da Compadecida",
         "genero": "Comédia",
         "ano_lancamento": 2000,
+        "duracao": "1h 44min",
+        "nota": "4.8",
         "sinopse": "No sertão nordestino, dois amigos espertos vivem de pequenos golpes e se metem em "
         "confusões que vão parar até no tribunal do céu.",
     },
@@ -112,11 +136,15 @@ class Command(BaseCommand):
                     "sinopse": dados["sinopse"],
                     "genero": dados["genero"],
                     "ano_lancamento": dados["ano_lancamento"],
+                    "duracao": dados["duracao"],
+                    "nota": dados["nota"],
                 },
             )
             criados += int(novo)
 
-            if not filme.imagem or opcoes["refazer_posters"]:
+            # Na Railway o disco é recriado a cada deploy: o arquivo pode sumir mesmo com o registro no banco.
+            sem_arquivo = not filme.imagem or not filme.imagem.storage.exists(filme.imagem.name)
+            if sem_arquivo or opcoes["refazer_posters"]:
                 conteudo = gerar_poster(filme.titulo, filme.ano_lancamento, filme.genero, indice)
                 filme.imagem.save(f"{slugify(filme.titulo)}.png", ContentFile(conteudo), save=True)
 

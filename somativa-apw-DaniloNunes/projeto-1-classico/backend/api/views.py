@@ -4,6 +4,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenObtainPairView
 
 from .models import Favorito, Filme
 from .serializers import (
@@ -11,12 +12,13 @@ from .serializers import (
     FavoritoSerializer,
     FilmeSerializer,
     LoginSerializer,
+    TokenSerializer,
     UsuarioSerializer,
 )
 
 
 class CadastroView(APIView):
-    """POST /api/cadastro/ - cria uma conta nova."""
+    """POST /api/cadastro/ e /api/usuarios/cadastro/ - cria uma conta nova."""
 
     permission_classes = [AllowAny]
     authentication_classes = []
@@ -52,6 +54,12 @@ class LoginView(APIView):
                 "usuario": UsuarioSerializer(usuario).data,
             }
         )
+
+
+class TokenView(TokenObtainPairView):
+    """POST /api/token/ - autenticação usada pelo app mobile."""
+
+    serializer_class = TokenSerializer
 
 
 class FavoritosDoUsuarioMixin:
