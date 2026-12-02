@@ -1,0 +1,198 @@
+/* PROJETO 1 — Clássico: tema claro, azul-índigo, navbar no topo */
+:root {
+  --cor-primaria: #4f46e5;
+  --cor-primaria-escura: #4338ca;
+  --cor-fundo: #f3f4f8;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1f2430;
+  --cor-texto-suave: #6b7280;
+  --cor-borda: #e2e5ee;
+  --cor-sucesso: #15803d;
+  --cor-sucesso-fundo: #e7f6ec;
+  --cor-erro: #b91c1c;
+  --cor-erro-fundo: #fdecec;
+  --cor-favorito: #f59e0b;
+  --raio: 12px;
+  --sombra: 0 2px 10px rgba(31, 36, 48, 0.08);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.5rem;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--cor-primaria);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+
+.container {
+  width: min(1180px, 100% - 2rem);
+  margin-inline: auto;
+  padding-block: 1.75rem 3rem;
+}
+
+.titulo-pagina {
+  font-size: 1.6rem;
+}
+.subtitulo-pagina {
+  margin: 0 0 1.5rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Botões */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1.1rem;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, transform 0.05s;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btn-primario {
+  background: var(--cor-primaria);
+  color: #fff;
+}
+.btn-primario:hover:not(:disabled) {
+  background: var(--cor-primaria-escura);
+}
+.btn-contorno {
+  background: transparent;
+  color: var(--cor-primaria);
+  border-color: var(--cor-primaria);
+}
+.btn-contorno:hover:not(:disabled) {
+  background: #eef0ff;
+}
+.btn-bloco {
+  width: 100%;
+}
+
+/* Formulários */
+.campo {
+  margin-bottom: 1rem;
+}
+.campo label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.campo input {
+  width: 100%;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  font: inherit;
+  background: #fff;
+}
+.campo input:focus {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+.campo.com-erro input {
+  border-color: var(--cor-erro);
+}
+.campo .msg-erro {
+  margin: 0.3rem 0 0;
+  color: var(--cor-erro);
+  font-size: 0.85rem;
+}
+
+/* Alertas */
+.alerta {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  font-size: 0.95rem;
+}
+.alerta-sucesso {
+  background: var(--cor-sucesso-fundo);
+  color: var(--cor-sucesso);
+  border: 1px solid #b7e3c5;
+}
+.alerta-erro {
+  background: var(--cor-erro-fundo);
+  color: var(--cor-erro);
+  border: 1px solid #f5c2c2;
+}
+
+/* Cartão de autenticação (login/cadastro) */
+.auth-pagina {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: linear-gradient(160deg, #eef0ff 0%, var(--cor-fundo) 60%);
+}
+.auth-cartao {
+  width: min(430px, 100%);
+  background: var(--cor-superficie);
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 8px 30px rgba(31, 36, 48, 0.12);
+}
+.auth-logo {
+  text-align: center;
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--cor-primaria);
+  margin-bottom: 0.25rem;
+}
+.auth-sub {
+  text-align: center;
+  color: var(--cor-texto-suave);
+  margin: 0 0 1.5rem;
+}
+.auth-rodape {
+  text-align: center;
+  margin: 1.25rem 0 0;
+  color: var(--cor-texto-suave);
+}
+
+.estado-vazio {
+  text-align: center;
+  background: var(--cor-superficie);
+  border: 2px dashed var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 3rem 1rem;
+  color: var(--cor-texto-suave);
+}
+.estado-vazio strong {
+  display: block;
+  color: var(--cor-texto);
+  font-size: 1.15rem;
+  margin-bottom: 0.4rem;
+}
