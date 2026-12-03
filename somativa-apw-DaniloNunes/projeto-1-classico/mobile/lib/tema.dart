@@ -20,6 +20,13 @@ final tema = ThemeData(
     surface: Colors.white,
   ),
   scaffoldBackgroundColor: Cores.fundo,
+  // Troca de telas com fade + leve deslize, igual em Android e web.
+  pageTransitionsTheme: const PageTransitionsTheme(
+    builders: {
+      TargetPlatform.android: FadeForwardsPageTransitionsBuilder(),
+      TargetPlatform.windows: FadeForwardsPageTransitionsBuilder(),
+    },
+  ),
   textTheme: Typography.blackMountainView.apply(
     bodyColor: Cores.texto,
     displayColor: Cores.texto,

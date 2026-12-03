@@ -52,6 +52,60 @@ void main() {
     expect(find.text('Entrar'), findsOneWidget);
   });
 
+  testWidgets('detalhes mostram a sinopse e favoritam o filme', (tester) async {
+    final chamadas = <String>[];
+    await abrir(tester, (req) async {
+      chamadas.add('${req.method} ${req.url.path}');
+      if (req.url.path.endsWith('/token/')) return json({'access': 'abc'}, 200);
+      if (req.method == 'POST') {
+        expect(jsonDecode(req.body), {'filme_id': 7});
+        expect(req.headers['Authorization'], 'Bearer abc');
+        return json({'id': 99}, 201);
+      }
+      if (req.method == 'DELETE') return http.Response('', 204);
+      return json([
+        {
+          'id': 7,
+          'titulo': 'Matrix',
+          'sinopse': 'Um hacker descobre a verdade.',
+          'genero': 'Ficção Científica',
+          'ano_lancamento': 1999,
+          'duracao': '2h 16min',
+          'nota': '4.7',
+          'imagem': null,
+          'favorito_id': null,
+        },
+      ], 200);
+    });
+    await entrar(tester);
+
+    await tester.tap(find.text('Matrix'));
+    await tester.pumpAndSettle();
+    expect(find.text('Um hacker descobre a verdade.'), findsOneWidget);
+    expect(find.text('Ficção Científica'), findsOneWidget);
+
+    await tester.tap(find.text('Adicionar aos favoritos'));
+    await tester.pumpAndSettle();
+    expect(chamadas, contains('POST /api/favoritos/'));
+    expect(find.text('Remover dos favoritos'), findsOneWidget);
+    expect(find.text('Adicionado aos favoritos.'), findsOneWidget);
+
+    // A lista também mostra o filme como favorito.
+    await tester.tap(find.byTooltip('Voltar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Favoritos (1)'), findsOneWidget);
+    await tester.tap(find.text('Favoritos (1)'));
+    await tester.pumpAndSettle();
+    expect(find.text('Matrix'), findsOneWidget);
+
+    await tester.tap(find.text('Matrix'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remover dos favoritos'));
+    await tester.pumpAndSettle();
+    expect(chamadas, contains('DELETE /api/favoritos/99/'));
+    expect(find.text('Adicionar aos favoritos'), findsOneWidget);
+  });
+
   testWidgets('mostra erro de credenciais inválidas', (tester) async {
     await abrir(tester, (_) async => json({'detail': 'x'}, 401));
     await entrar(tester);

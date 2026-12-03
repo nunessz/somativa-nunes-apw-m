@@ -55,25 +55,60 @@ class ApiService {
   }
 
   Future<List<Filme>> listarFilmes() async {
-    final resposta = await _enviar(
-      () => _cliente.get(
-        Uri.parse('$baseUrl/filmes/'),
-        headers: {'Authorization': 'Bearer $_token'},
-      ),
+    final resposta = await _autenticado(
+      () => _cliente.get(Uri.parse('$baseUrl/filmes/'), headers: _cabecalhos),
     );
-    if (resposta.statusCode == 401) {
-      throw const ApiException(
-        'Sua sessão expirou. Entre novamente.',
-        sessaoExpirada: true,
-      );
-    }
     final dados = _lerJson(resposta) as List<dynamic>;
     return dados
         .map((item) => Filme.fromJson(item as Map<String, dynamic>))
         .toList();
   }
 
+  /// POST /api/favoritos/ - devolve o id do favorito criado.
+  Future<int> favoritar(int filmeId) async {
+    final resposta = await _autenticado(
+      () => _cliente.post(
+        Uri.parse('$baseUrl/favoritos/'),
+        headers: _cabecalhos,
+        body: jsonEncode({'filme_id': filmeId}),
+      ),
+    );
+    return (_lerJson(resposta) as Map<String, dynamic>)['id'] as int;
+  }
+
+  /// DELETE /api/favoritos/{id}/
+  Future<void> desfavoritar(int favoritoId) async {
+    final resposta = await _autenticado(
+      () => _cliente.delete(
+        Uri.parse('$baseUrl/favoritos/$favoritoId/'),
+        headers: _cabecalhos,
+      ),
+    );
+    // 404: o favorito já tinha sido removido (por exemplo, pelo site).
+    if (resposta.statusCode != 204 && resposta.statusCode != 404) {
+      _lerJson(resposta);
+    }
+  }
+
   void logout() => _token = null;
+
+  Map<String, String> get _cabecalhos => {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer $_token',
+  };
+
+  Future<http.Response> _autenticado(
+    Future<http.Response> Function() requisicao,
+  ) async {
+    final resposta = await _enviar(requisicao);
+    if (resposta.statusCode == 401) {
+      throw const ApiException(
+        'Sua sessão expirou. Entre novamente.',
+        sessaoExpirada: true,
+      );
+    }
+    return resposta;
+  }
 
   Future<http.Response> _post(String rota, Map<String, String> corpo) {
     return _enviar(
