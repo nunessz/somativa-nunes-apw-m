@@ -8,7 +8,7 @@
 | Admin | https://backend-production-109eb12f.up.railway.app/admin/ |
 
 Projeto `mangeflix` na Railway, serviços `backend` e `frontend`, banco no Neon.
-Publicação feita pela CLI: `railway up --service backend --path-as-root --ci .` dentro de cada pasta.
+Deploy automático: o serviço `backend` acompanha a branch `main` de `nunessz/mangeflix-backend` e o `frontend` a `main` de `nunessz/mangeflix-frontend`. Cada push nessas branches publica de novo. Também é possível publicar pela CLI: `railway up --service backend --path-as-root --ci .` dentro de cada pasta.
 
 O código já está preparado (`Procfile`, `railway.json`, WhiteNoise, `DATABASE_URL`). Falta o que depende das suas contas.
 
