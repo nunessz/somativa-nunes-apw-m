@@ -1,0 +1,35 @@
+# Usado no repositório separado do frontend (mangeflix-frontend).
+# O build roda sempre. Os testes E2E precisam do backend e só rodam se existir o secret
+# BACKEND_DEPLOY_KEY (deploy key de leitura do repositório mangeflix-backend).
+# No repositório completo (somativa-nunes-apw-m) os E2E rodam sempre.
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+
+jobs:
+  build-e2e:
+    runs-on: ubuntu-latest
+    env:
+      BACKEND_DIR: backend
+      TEM_BACKEND: ${{ secrets.BACKEND_DEPLOY_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci
+      - run: npm run build
+      - if: env.TEM_BACKEND == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: nunessz/mangeflix-backend
+          path: backend
+          ssh-key: ${{ secrets.BACKEND_DEPLOY_KEY }}
+      - if: env.TEM_BACKEND == 'true'
+        uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - if: env.TEM_BACKEND == 'true'
+        run: |
+          pip install -r backend/requirements.txt
+          npx playwright install --with-deps chromium
+          npm run test:e2e

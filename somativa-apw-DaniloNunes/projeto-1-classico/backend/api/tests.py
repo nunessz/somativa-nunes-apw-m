@@ -127,3 +127,16 @@ class ImportacaoTests(APITestCase):
         self.client.force_authenticate(User.objects.create_user("ana", "ana@teste.com", SENHA))
         resposta = self.client.get("/api/filmes/")
         self.assertTrue(all(filme["imagem"].startswith("https://") for filme in resposta.data))
+
+
+class SuperusuarioTests(APITestCase):
+    def test_cria_uma_vez_pelas_variaveis(self):
+        from unittest import mock
+
+        variaveis = {"DJANGO_SUPERUSER_USERNAME": "admin", "DJANGO_SUPERUSER_PASSWORD": SENHA}
+        with mock.patch.dict("os.environ", variaveis):
+            call_command("garantir_superusuario", verbosity=0)
+            call_command("garantir_superusuario", verbosity=0)
+        usuario = User.objects.get(username="admin")
+        self.assertTrue(usuario.is_superuser and usuario.is_staff)
+        self.assertTrue(usuario.check_password(SENHA))
