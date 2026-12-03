@@ -10,6 +10,8 @@ frontend/   Vue 3 + Vite (repositório próprio no GitHub)
 mobile/     aplicativo Flutter
 ```
 
+> **Tutorial completo para testar e rodar tudo: [COMO-TESTAR.md](COMO-TESTAR.md)** · APK do app: aba **Releases** do GitHub.
+
 ## Subir tudo
 
 1. Terminal 1 — siga `backend/README.md` (deixe rodando em `:8000`).
