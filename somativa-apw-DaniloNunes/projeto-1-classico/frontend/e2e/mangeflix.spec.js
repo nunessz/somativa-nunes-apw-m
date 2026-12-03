@@ -25,6 +25,7 @@ test('cadastro, login, favoritos persistentes e logout', async ({ page }) => {
   await entrar(page, email)
 
   const matrix = page.locator('article', { hasText: 'Matrix' })
+  await expect(matrix).toBeVisible()
   expect(await page.locator('article').count()).toBeGreaterThanOrEqual(10)
   await matrix.getByRole('button', { name: 'Adicionar aos favoritos' }).click()
   await expect(matrix.getByText('★ Favorito', { exact: true })).toBeVisible()
